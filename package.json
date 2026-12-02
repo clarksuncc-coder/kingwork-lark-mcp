@@ -9,9 +9,10 @@
     "upstream": "bash scripts/start-upstream.sh",
     "gateway": "node gateway/server.mjs",
     "start": "bash scripts/start.sh",
-    "verify": "bash scripts/verify.sh"
+    "verify": "bash scripts/verify.sh",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@larksuiteoapi/lark-mcp": "^0.5.1"
+    "@larksuiteoapi/lark-mcp": "0.5.1"
   }
 }
