@@ -72,10 +72,13 @@ if ! kill -0 "$GW_PID" 2>/dev/null; then
 fi
 
 echo
-echo "Ready for Kingwork connector:"
-echo "  URL:    http://127.0.0.1:${GATEWAY_PORT:-3200}/mcp"
-echo "  Bearer: (MCP_AUTH_TOKEN from .env or the environment)"
-echo "  Health: http://127.0.0.1:${GATEWAY_PORT:-3200}/health"
+echo "Ready (multi-user):"
+echo "  MCP:     http://127.0.0.1:${GATEWAY_PORT:-3200}/mcp"
+echo "  Bearer:  MCP_AUTH_TOKEN"
+echo "  Header:  X-Kingwork-User-Id: <kingwork user id>"
+echo "  Bind:    GET /oauth/start?user_id=<id>  (with Bearer)"
+echo "  Status:  GET /oauth/status?user_id=<id>"
+echo "  Health:  http://127.0.0.1:${GATEWAY_PORT:-3200}/health"
 echo
 echo "Verify: ./scripts/verify.sh"
 echo "Logs:   tail -f .run/upstream.log .run/gateway.log"

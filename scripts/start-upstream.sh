@@ -15,6 +15,7 @@ fi
 
 LARK_DOMAIN="${LARK_DOMAIN:-https://open.larksuite.com}"
 LARK_TOOLS="${LARK_TOOLS:-preset.default}"
+# Enterprise multi-user: always user token; UAT comes per-request from the gateway.
 LARK_TOKEN_MODE="${LARK_TOKEN_MODE:-user_access_token}"
 UPSTREAM_HOST="${UPSTREAM_HOST:-127.0.0.1}"
 UPSTREAM_PORT="${UPSTREAM_PORT:-3201}"
@@ -32,29 +33,14 @@ ARGS=(
   -l en
 )
 
-is_docker_or_headless() {
-  [[ "${LARK_HEADLESS:-}" == "1" ]] || [[ -f /.dockerenv ]]
-}
-
-# Docker/headless: never pass --oauth (no browser, no localhost:3000/callback, no keytar).
-# CVM user-token deploy must inject USER_ACCESS_TOKEN. Local Mac may use login.sh + --oauth.
-if is_docker_or_headless; then
-  if [[ -z "${USER_ACCESS_TOKEN:-}" ]]; then
-    echo "Docker/headless: USER_ACCESS_TOKEN is required."
-    echo "Run ./scripts/login.sh on a Mac, then put the user token in the server .env."
-    echo "Containers do not run browser OAuth."
-    exit 1
-  fi
+# Multi-user: do NOT pass -u / --oauth here.
+# Gateway injects each employee's UAT as Authorization Bearer on every /mcp POST.
+# Optional legacy single-user: set LARK_LEGACY_SINGLE_UAT=1 and USER_ACCESS_TOKEN.
+if [[ "${LARK_LEGACY_SINGLE_UAT:-}" == "1" && -n "${USER_ACCESS_TOKEN:-}" ]]; then
+  echo "==> Legacy single-UAT mode (-u); multi-user headers will still override via Bearer"
   ARGS+=(-u "$USER_ACCESS_TOKEN")
-elif [[ -n "${USER_ACCESS_TOKEN:-}" ]]; then
-  ARGS+=(-u "$USER_ACCESS_TOKEN")
-else
-  # Local streamable + oauth helps refresh on localhost binds
-  if [[ "$UPSTREAM_HOST" == "127.0.0.1" || "$UPSTREAM_HOST" == "localhost" ]]; then
-    ARGS+=(--oauth)
-  fi
 fi
 
 echo "==> Starting lark-mcp streamable on ${UPSTREAM_HOST}:${UPSTREAM_PORT}"
-echo "    domain=${LARK_DOMAIN} tools=${LARK_TOOLS} tokenMode=${LARK_TOKEN_MODE}"
+echo "    domain=${LARK_DOMAIN} tools=${LARK_TOOLS} tokenMode=${LARK_TOKEN_MODE} (per-request UAT via gateway)"
 exec npx "${ARGS[@]}"

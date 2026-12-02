@@ -45,9 +45,11 @@
 ## 3. 安全设置：OAuth 回调
 
 1. 应用 → **Security Settings** → **Redirect URLs**
-2. 添加：`http://localhost:3000/callback`
-3. 若有 **Refresh user_access_token** 开关，请打开
-4. 生产环境另加 HTTPS 回调（例：`https://your-gateway.example.com/callback`），并同步改 MCP 启动参数
+2. **多员工企业形态（正式）** 添加中台回调，与 `.env` 的 `OAUTH_REDIRECT_URI` 一致，例如：  
+   `http://124.221.158.110:3200/oauth/callback`（上 HTTPS 后改为 https）
+3. （可选）本机旧版 `login.sh` 仍可用：`http://localhost:3000/callback`
+4. 若有 **Refresh user_access_token** 开关，请打开
+5. 正式应用请建在**公司企业租户**，不要用个人「用户xxxx的组织」当生产
 
 ## 4. 应用能力（按需）
 

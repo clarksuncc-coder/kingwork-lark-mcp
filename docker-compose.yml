@@ -13,15 +13,19 @@ services:
       UPSTREAM_PORT: "3201"
       LARK_DOMAIN: ${LARK_DOMAIN:-https://open.larksuite.com}
       LARK_HEADLESS: "1"
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://124.221.158.110:3200}
+      OAUTH_REDIRECT_URI: ${OAUTH_REDIRECT_URI:-http://124.221.158.110:3200/oauth/callback}
+      TOKEN_STORE_PATH: /app/.data/user-tokens.json
     volumes:
-      # Present for scripts that source .env; secrets stay out of the image.
       - .env:/app/.env:ro
+      - lark-user-tokens:/app/.data
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3200/health"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s
-    # USER_ACCESS_TOKEN is required in .env for user-token mode on the CVM.
-    # Browser OAuth (./scripts/login.sh) is Mac-only; containers never pass --oauth.
     restart: unless-stopped
+
+volumes:
+  lark-user-tokens:

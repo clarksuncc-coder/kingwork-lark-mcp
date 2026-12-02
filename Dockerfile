@@ -26,5 +26,6 @@ ENV GATEWAY_HOST=0.0.0.0 \
 
 EXPOSE 3200
 
-# APP_ID / APP_SECRET / MCP_AUTH_TOKEN / USER_ACCESS_TOKEN come from compose/env at runtime.
+# APP_ID / APP_SECRET / MCP_AUTH_TOKEN / PUBLIC_BASE_URL come from compose/env at runtime.
+# Per-employee UATs live in TOKEN_STORE_PATH volume — not a single USER_ACCESS_TOKEN.
 CMD ["bash", "scripts/start.sh"]
