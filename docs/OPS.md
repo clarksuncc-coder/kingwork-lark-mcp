@@ -24,6 +24,12 @@
 
 只记 method / tool name / userId / id，不记参数正文。
 
+## 上游启动（Docker / compose）
+
+`docker compose up -d --build` 仍然执行镜像里的 `bash scripts/start.sh`：网关 `:3200`，上游 lark-mcp streamable 只监听 `127.0.0.1:3201`。
+
+上游不要打开 oauth，也不要传 `-u` 或进程级 `USER_ACCESS_TOKEN`。每个员工的 UAT 由网关按请求放进 `Authorization: Bearer`。`@larksuiteoapi/lark-mcp@0.5.1` 在未传 `-u` 时仍会挂上 `LarkAuthHandler`，`tools/call` 只承认 keytar 里的 token，会在请求开放平台之前返回 invalid/expired。`scripts/start-upstream.sh` 启动前给已安装的 0.5.1 打补丁：只有 oauth 打开时才挂该处理器，并直接运行 `node_modules` 里的 CLI（不用 `npx -y`，避免下载到未打补丁的副本）。不需要在镜像里安装 libsecret。
+
 ## 健康检查
 
 ```bash

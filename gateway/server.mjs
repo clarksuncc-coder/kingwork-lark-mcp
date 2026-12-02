@@ -286,7 +286,8 @@ const server = http.createServer(async (req, res) => {
 
   const headers = { ...req.headers }
   delete headers.host
-  // Upstream streamable treats Authorization Bearer as per-request user_access_token
+  // Upstream is started with the oauth flag off. It then uses this Bearer as the
+  // Lark user_access_token for tools/call. Do not send MCP_AUTH_TOKEN here.
   headers.authorization = `Bearer ${uat}`
   // Do not forward Kingwork shared secret or user id to Lark upstream
   delete headers[USER_HEADER]

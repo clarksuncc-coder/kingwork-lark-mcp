@@ -20,8 +20,20 @@ LARK_TOKEN_MODE="${LARK_TOKEN_MODE:-user_access_token}"
 UPSTREAM_HOST="${UPSTREAM_HOST:-127.0.0.1}"
 UPSTREAM_PORT="${UPSTREAM_PORT:-3201}"
 
+# Use the installed CLI. npx -y can execute a fresh unpatched copy.
+LARK_MCP_CLI="$ROOT/node_modules/@larksuiteoapi/lark-mcp/dist/cli.js"
+if [[ ! -f "$LARK_MCP_CLI" ]]; then
+  echo "Missing $LARK_MCP_CLI. Run npm install in $ROOT."
+  exit 1
+fi
+
+# 0.5.1 attaches LarkAuthHandler whenever -u is absent. That handler only
+# accepts tokens stored in keytar, so the gateway Bearer is rejected before
+# any Open API call. The patch keeps the handler for the oauth flag only.
+node "$ROOT/scripts/patch-lark-mcp-auth.mjs"
+
 ARGS=(
-  -y @larksuiteoapi/lark-mcp mcp
+  mcp
   -a "$APP_ID"
   -s "$APP_SECRET"
   -d "$LARK_DOMAIN"
@@ -33,14 +45,17 @@ ARGS=(
   -l en
 )
 
-# Multi-user: do NOT pass -u / --oauth here.
-# Gateway injects each employee's UAT as Authorization Bearer on every /mcp POST.
+# Multi-user: do not pass a startup user token. The gateway sends each
+# employee's UAT as Authorization Bearer on every /mcp POST.
 # Optional legacy single-user: set LARK_LEGACY_SINGLE_UAT=1 and USER_ACCESS_TOKEN.
 if [[ "${LARK_LEGACY_SINGLE_UAT:-}" == "1" && -n "${USER_ACCESS_TOKEN:-}" ]]; then
-  echo "==> Legacy single-UAT mode (-u); multi-user headers will still override via Bearer"
+  echo "==> Legacy single-UAT mode (-u); per-request Authorization still overrides it"
   ARGS+=(-u "$USER_ACCESS_TOKEN")
 fi
+# lark-mcp also reads USER_ACCESS_TOKEN from the environment (same as -u).
+# Drop it so this process never keeps a shared token for every employee.
+unset USER_ACCESS_TOKEN
 
 echo "==> Starting lark-mcp streamable on ${UPSTREAM_HOST}:${UPSTREAM_PORT}"
 echo "    domain=${LARK_DOMAIN} tools=${LARK_TOOLS} tokenMode=${LARK_TOKEN_MODE} (per-request UAT via gateway)"
-exec npx "${ARGS[@]}"
+exec node "$LARK_MCP_CLI" "${ARGS[@]}"
