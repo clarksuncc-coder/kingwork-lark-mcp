@@ -1,0 +1,17 @@
+{
+  "name": "kingwork-lark-mcp",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Enterprise Lark (international) MCP mid-tier for Kingwork: streamable upstream + Bearer gateway",
+  "type": "module",
+  "scripts": {
+    "login": "bash scripts/login.sh",
+    "upstream": "bash scripts/start-upstream.sh",
+    "gateway": "node gateway/server.mjs",
+    "start": "bash scripts/start.sh",
+    "verify": "bash scripts/verify.sh"
+  },
+  "dependencies": {
+    "@larksuiteoapi/lark-mcp": "^0.5.1"
+  }
+}

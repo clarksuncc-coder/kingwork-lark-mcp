@@ -1,0 +1,27 @@
+services:
+  kingwork-lark-mcp:
+    build: .
+    container_name: kingwork-lark-mcp
+    ports:
+      - "3200:3200"
+    env_file:
+      - .env
+    environment:
+      GATEWAY_HOST: "0.0.0.0"
+      GATEWAY_PORT: "3200"
+      UPSTREAM_HOST: "127.0.0.1"
+      UPSTREAM_PORT: "3201"
+      LARK_DOMAIN: ${LARK_DOMAIN:-https://open.larksuite.com}
+      LARK_HEADLESS: "1"
+    volumes:
+      # Present for scripts that source .env; secrets stay out of the image.
+      - .env:/app/.env:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3200/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    # USER_ACCESS_TOKEN is required in .env for user-token mode on the CVM.
+    # Browser OAuth (./scripts/login.sh) is Mac-only; containers never pass --oauth.
+    restart: unless-stopped
